@@ -1,29 +1,29 @@
 pipeline {
     agent {
-        docker {
-            image 'ubuntu:22.04'          // pulled from Docker Hub if not present
-            args  '-u root'               // optional: run as root to install packages
+        kubernetes {
+            yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  containers:
+  - name: python
+    image: python:3.12-slim
+    command: ["sleep"]
+    args: ["infinity"]
+'''
+            defaultContainer 'python'
         }
     }
 
     stages {
-        stage('Checkout') {
-            steps { checkout scm }
+        stage('Hello') {
+            steps { sh 'python scripts/hello.py' }
         }
-        stage('Install tools') {
-            steps {
-                sh 'apt-get update && apt-get install -y curl git python3'
-            }
+        stage('System info') {
+            steps { sh 'python scripts/sysinfo.py' }
         }
-        stage('Run scripts') {
-            steps {
-                sh './scripts/build.sh'
-                sh './scripts/test.sh'
-            }
+        stage('FizzBuzz') {
+            steps { sh 'python scripts/fizzbuzz.py' }
         }
-    }
-
-    post {
-        always { cleanWs() }
     }
 }
